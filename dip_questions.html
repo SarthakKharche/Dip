@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Image Processing - All 30 Questions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #60a5fa;
+            --primary-dark: #3b82f6;
+            --secondary: #38bdf8;
+            --accent: #fb923c;
+            --success: #34d399;
+            --danger: #f87171;
+            --dark: #0b1220;
+            --light: #0f1724; /* card / surface color */
+            --border: #18232d;
+            --text: #e6eef8;
+            --text-light: #9aa8bd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #071029 0%, #0b1630 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            background: var(--light);
+            color: var(--text);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.35);
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1), 0 4px 6px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .search-box svg {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.5;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--light);
+            color: var(--primary);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            background: var(--primary);
+            color: white;
+        }
+
+        button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .question-card {
+            background: var(--light);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .question-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-number {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .question-category {
+            display: inline-block;
+            background: rgba(255,255,255,0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .question-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .question-aim {
+            font-size: 0.9em;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .question-tasks {
+            font-size: 0.85em;
+            color: var(--text-light);
+            list-style: none;
+            margin-bottom: 15px;
+        }
+
+        .question-tasks li {
+            padding: 4px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .question-tasks li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .question-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-view {
+            flex: 1;
+            padding: 10px 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-view:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-copy {
+            padding: 10px 15px;
+            background: var(--light);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-copy:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--light);
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 28px 80px rgba(0,0,0,0.6);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h2 {
+            font-size: 1.5em;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-section {
+            margin-bottom: 25px;
+        }
+
+        .modal-section h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .modal-section p {
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .code-block {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            position: relative;
+            margin: 15px 0;
+            border: 1px solid var(--border);
+        }
+
+        .copy-code-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .copy-code-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .copy-code-btn.copied {
+            background: var(--success);
+        }
+
+        .tasks-list {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .tasks-list ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .tasks-list li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            color: var(--text);
+        }
+
+        .tasks-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 2000;
+            animation: slideInUp 0.3s ease;
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .stats {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            background: var(--light);
+            border-radius: 12px;
+            color: var(--text-light);
+        }
+
+        .no-results h3 {
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            .questions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖼️ Digital Image Processing</h1>
+            <p>Complete solutions for all 30 DIP questions with code</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value">30</div>
+                <div class="stat-label">Questions</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">8</div>
+                <div class="stat-label">Categories</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">∞</div>
+                <div class="stat-label">Learning</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search questions...">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="enhancement">Enhancement</button>
+                <button class="filter-btn" data-filter="filtering">Filtering</button>
+                <button class="filter-btn" data-filter="morphology">Morphology</button>
+                <button class="filter-btn" data-filter="segmentation">Segmentation</button>
+                <button class="filter-btn" data-filter="features">Features</button>
+            </div>
+        </div>
+
+        <div class="questions-grid" id="questionsGrid"></div>
+        <div id="noResults" class="no-results" style="display: none;">
+            <h3>No questions found</h3>
+            <p>Try adjusting your search or filter criteria</p>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="questionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3>Aim</h3>
+                    <p id="modalAim"></p>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Tasks</h3>
+                    <div class="tasks-list">
+                        <ul id="modalTasks"></ul>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Python Code</h3>
+                    <div class="code-block">
+                        <button class="copy-code-btn" onclick="copyCode(event)">Copy Code</button>
+                        <pre id="modalCode"></pre>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3>Key Concepts</h3>
+                    <p id="modalConcepts"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questionsData = [
+            {
+                id: 1,
+                number: "Q1",
+                title: "Sampling and Histogram Equalization",
+                category: "enhancement",
+                aim: "Analyze the effect of sampling and histogram equalization on image quality.",
+                tasks: [
+                    "Perform sampling (reduce resolution)",
+                    "Plot histogram",
+                    "Apply histogram equalization",
+                    "Compare outputs"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('image.jpg', 0)
+
+sampled = img[::2, ::2]
+
+plt.figure(figsize=(15, 10))
+
+plt.subplot(2, 3, 1)
+plt.hist(img.ravel(), 256, [0, 256])
+plt.title('Original Histogram')
+
+equalized = cv2.equalizeHist(img)
+plt.subplot(2, 3, 2)
+plt.hist(equalized.ravel(), 256, [0, 256])
+plt.title('Equalized Histogram')
+
+plt.subplot(2, 3, 3)
+plt.axis('off') 
+
+plt.subplot(2, 3, 4)
+plt.imshow(img, cmap='gray')
+plt.title('Original Image')
+plt.axis('off')
+
+plt.subplot(2, 3, 5)
+plt.imshow(sampled, cmap='gray')
+plt.title('Sampled Image')
+plt.axis('off')
+
+plt.subplot(2, 3, 6)
+plt.imshow(equalized, cmap='gray')
+plt.title('Equalized Image')
+plt.axis('off')`,
+                concepts: "Sampling reduces image resolution by selecting every nth pixel. Histogram equalization redistributes pixel intensities to improve contrast by spreading values across the full range [0, 255]."
+            },
+            {
+                id: 2,
+                number: "Q2",
+                title: "Quantization and Contrast Stretching",
+                category: "enhancement",
+                aim: "Study quantization effects and contrast enhancement techniques.",
+                tasks: [
+                    "Quantize image (4 & 8 levels)",
+                    "Perform contrast stretching",
+                    "Analyze visual differences"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+quantized_4 = (img // 64) * 64
+
+quantized_8 = (img // 32) * 32
+
+min_val = img.min()
+max_val = img.max()
+stretched = ((img - min_val) / (max_val - min_val) * 255).astype(np.uint8)
+
+plt.figure(figsize=(15, 4))
+plt.subplot(1, 4, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 4, 2)
+plt.imshow(quantized_4, cmap='gray')
+plt.title('4-Level Quantization')
+plt.subplot(1, 4, 3)
+plt.imshow(quantized_8, cmap='gray')
+plt.title('8-Level Quantization')
+plt.subplot(1, 4, 4)
+plt.imshow(stretched, cmap='gray')
+plt.title('Contrast Stretched')
+plt.show()`,
+                concepts: "Quantization reduces the number of color levels (creates posterization). Contrast stretching maps pixel values to use the full [0, 255] range, improving visibility."
+            },
+            {
+                id: 3,
+                number: "Q3",
+                title: "Histogram Enhancement and Smoothing",
+                category: "enhancement",
+                aim: "Perform histogram-based enhancement and smoothing.",
+                tasks: [
+                    "Plot histogram",
+                    "Apply histogram equalization",
+                    "Apply Gaussian filter"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+equalized = cv2.equalizeHist(img)
+
+gaussian = cv2.GaussianBlur(img, (5, 5), 1.0)
+
+plt.figure(figsize=(10, 5))
+
+plt.subplot(2, 3, 1)
+plt.hist(img.ravel(), 256, [0, 256])
+plt.title('Original Histogram')
+
+plt.subplot(2, 3, 2)
+plt.hist(equalized.ravel(), 256, [0, 256])
+plt.title('Equalized Histogram')
+
+plt.subplot(2, 3, 4)
+plt.imshow(img, cmap='gray')
+plt.title('Original Image')
+
+plt.subplot(2, 3, 5)
+plt.imshow(equalized, cmap='gray')
+plt.title('Histogram Equalized')
+
+plt.subplot(2, 3, 6)
+plt.imshow(gaussian, cmap='gray')
+plt.title('Gaussian Filtered')`,
+                concepts: "Histogram equalization spreads pixel values for better contrast. Gaussian filter applies weighted averaging based on a bell curve, providing natural-looking smoothing."
+            },
+            {
+                id: 4,
+                number: "Q4",
+                title: "Noise Removal Using Spatial Filters",
+                category: "filtering",
+                aim: "Analyze noise removal using spatial filters.",
+                tasks: [
+                    "Add Salt & Pepper noise",
+                    "Apply median filter",
+                    "Compare with mean filter"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+noisy = img.copy()
+num_pixels = np.prod(img.shape)
+for _ in range(int(0.01 * num_pixels)):
+    x = np.random.randint(0, img.shape[0])
+    y = np.random.randint(0, img.shape[1])
+    noisy[x, y] = np.random.choice([0, 255])
+
+median = cv2.medianBlur(noisy, 5)
+mean = cv2.blur(noisy, (5, 5))
+
+plt.figure(figsize=(15, 4))
+plt.subplot(1, 4, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 4, 2)
+plt.imshow(noisy, cmap='gray')
+plt.title('Noisy (Salt & Pepper)')
+plt.subplot(1, 4, 3)
+plt.imshow(median, cmap='gray')
+plt.title('Median Filter')
+plt.subplot(1, 4, 4)
+plt.imshow(mean, cmap='gray')
+plt.title('Mean Filter')
+plt.tight_layout()
+plt.show()`,
+                concepts: "Salt & pepper noise adds random black and white pixels. Median filter is better for this as it picks the middle value, preserving edges. Mean filter blurs everything equally."
+            },
+            {
+                id: 5,
+                number: "Q5",
+                title: "Comparing Smoothing Techniques",
+                category: "filtering",
+                aim: "Compare different smoothing techniques.",
+                tasks: [
+                    "Apply mean filter",
+                    "Apply Gaussian filter",
+                    "Compare results"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+mean = cv2.blur(img, (5, 5))
+
+gaussian = cv2.GaussianBlur(img, (5, 5), 1.0)
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 3, 2)
+plt.imshow(mean, cmap='gray')
+plt.title('Mean Filter')
+plt.subplot(1, 3, 3)
+plt.imshow(gaussian, cmap='gray')
+plt.title('Gaussian Filter')`,
+                concepts: "Mean filter uses uniform weights for all neighbors. Gaussian filter uses weights from a bell curve, giving more importance to center pixels, resulting in smoother appearance."
+            },
+            {
+                id: 6,
+                number: "Q6",
+                title: "Image Sharpening and Edge Detection",
+                category: "filtering",
+                aim: "Perform image sharpening and edge detection.",
+                tasks: [
+                    "Apply Laplacian filter",
+                    "Apply Sobel operator",
+                    "Compare edges"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+laplacian = cv2.Laplacian(img, cv2.CV_64F)
+laplacian = np.uint8(np.absolute(laplacian))
+
+sobel_x = cv2.Sobel(img, cv2.CV_64F, 1, 0, ksize=5)
+sobel_y = cv2.Sobel(img, cv2.CV_64F, 0, 1, ksize=5)
+sobel = np.uint8(np.sqrt(sobel_x**2 + sobel_y**2))
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 3, 2)
+plt.imshow(laplacian, cmap='gray')
+plt.title('Laplacian (Edges)')
+plt.subplot(1, 3, 3)
+plt.imshow(sobel, cmap='gray')
+plt.title('Sobel (Edges)')`,
+                concepts: "Laplacian detects all edges by computing the second derivative. Sobel computes first derivatives in X and Y directions, showing edge direction and magnitude."
+            },
+            {
+                id: 7,
+                number: "Q7",
+                title: "Spatial vs Frequency Domain Smoothing",
+                category: "filtering",
+                aim: "Analyze spatial vs frequency domain smoothing.",
+                tasks: [
+                    "Apply Gaussian filter (spatial)",
+                    "Apply Low Pass Filter (frequency)",
+                    "Compare outputs"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+spatial_gaussian = cv2.GaussianBlur(img, (5, 5), 1.0)
+
+f_transform = np.fft.fft2(img)
+f_shift = np.fft.fftshift(f_transform)
+
+rows, cols = img.shape
+crow, ccol = rows // 2, cols // 2
+mask = np.zeros((rows, cols), np.uint8)
+cv2.circle(mask, (ccol, crow), 30, 1, -1)
+
+f_filtered = f_shift * mask
+f_ishift = np.fft.ifftshift(f_filtered)
+img_back = np.fft.ifft2(f_ishift)
+freq_smooth = np.uint8(np.abs(img_back))
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 3, 2)
+plt.imshow(spatial_gaussian, cmap='gray')
+plt.title('Spatial Gaussian')
+plt.subplot(1, 3, 3)
+plt.imshow(freq_smooth, cmap='gray')
+plt.title('Frequency Low Pass')
+plt.tight_layout()
+plt.show()`,
+                concepts: "Spatial domain filtering works directly on pixels. Frequency domain uses FFT to work with frequency components. Both can achieve similar results but offer different insights."
+            },
+            {
+                id: 8,
+                number: "Q8",
+                title: "Frequency Domain Transformation",
+                category: "filtering",
+                aim: "Perform frequency domain transformation and visualization.",
+                tasks: [
+                    "Apply FFT",
+                    "Display magnitude spectrum",
+                    "Analyze frequency components"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+f_transform = np.fft.fft2(img)
+f_shift = np.fft.fftshift(f_transform)
+magnitude_spectrum = 20 * np.log(np.abs(f_shift) + 1)
+
+plt.figure(figsize=(12, 5))
+plt.subplot(1, 2, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original Image')
+plt.subplot(1, 2, 2)
+plt.imshow(magnitude_spectrum, cmap='gray')
+plt.title('Magnitude Spectrum')`,
+                concepts: "FFT converts image to frequency domain. Magnitude spectrum shows strength of each frequency. Bright regions = high frequency components. Center = low frequencies (smooth areas)."
+            },
+            {
+                id: 9,
+                number: "Q9",
+                title: "Ideal vs Butterworth LPF",
+                category: "filtering",
+                aim: "Compare Ideal and Butterworth Low Pass Filters.",
+                tasks: [
+                    "Apply ILPF",
+                    "Apply Butterworth LPF",
+                    "Compare smoothing"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+image = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+rows, cols = image.shape
+f = np.fft.fft2(image)
+fshift = np.fft.fftshift(f)
+def distance_matrix(rows, cols):
+    u = np.arange(rows)
+    v = np.arange(cols)
+    U, V = np.meshgrid(u, v, indexing='ij')
+    D = np.sqrt((U - rows/2)**2 + (V - cols/2)**2)
+    return D
+D = distance_matrix(rows, cols)
+def ideal_low_pass(D0):
+    mask = np.zeros((rows, cols))
+    mask[D <= D0] = 1
+
+    fshift_filtered = fshift * mask
+    img_back = np.fft.ifft2(np.fft.ifftshift(fshift_filtered))
+    img_back = np.abs(img_back)
+    plt.subplot(1,2,1)
+    plt.imshow(img_back, cmap='gray' )
+    plt.title("Low pass filter")
+    plt.axis('off')
+
+def butterworth_low_pass(D0, n):
+    H = 1 / (1 + (D/D0)**(2*n))
+    fshift_filtered = fshift * H
+    img_back = np.fft.ifft2(np.fft.ifftshift(fshift_filtered))
+    img_back = np.abs(img_back)
+    plt.subplot(1,2,2)
+    plt.imshow(img_back, cmap='gray')
+    plt.title("Butterworth LPF")
+    plt.axis('off')
+
+ideal_low_pass(100)
+butterworth_low_pass(100, 2)`,
+                concepts: "Ideal LPF has sharp transition at cutoff frequency (causes ringing). Butterworth has smooth transition (fewer artifacts). Butterworth is generally preferred for natural appearance."
+            },
+            {
+                id: 10,
+                number: "Q10",
+                title: "Gaussian LPF in Frequency Domain",
+                category: "filtering",
+                aim: "Analyze Gaussian filtering in frequency domain.",
+                tasks: [
+                    "Apply Gaussian LPF",
+                    "Compare with spatial Gaussian filter"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+image = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+rows, cols = image.shape
+f = np.fft.fft2(image)
+fshift = np.fft.fftshift(f)
+def distance_matrix(rows, cols):
+    u = np.arange(rows)
+    v = np.arange(cols)
+    U, V = np.meshgrid(u, v, indexing='ij')
+    D = np.sqrt((U - rows/2)**2 + (V - cols/2)**2)
+    return D
+D = distance_matrix(rows, cols)
+def gaussian_low_pass(D0):
+    H = np.exp(-(D**2)/(2*(D0**2)))
+    fshift_filtered = fshift * H
+    img_back = np.fft.ifft2(np.fft.ifftshift(fshift_filtered))
+    img_back = np.abs(img_back)
+    plt.figure(figsize=(12,4))
+    plt.subplot(1,3,2)
+    plt.imshow(img_back, cmap='gray')
+    plt.title("Gaussian LPF")
+    plt.axis('off')
+
+spatial_gaussian = cv2.GaussianBlur(image, (5, 5), 1.0)
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(image, cmap='gray')
+plt.title('Original')
+gaussian_low_pass(20)
+plt.subplot(1, 3, 3)
+plt.imshow(spatial_gaussian, cmap='gray')
+plt.title('Spatial Gaussian')
+plt.tight_layout()
+plt.show()`,
+                concepts: "Gaussian LPF in frequency domain uses exponential function for smooth transition. When properly calibrated, frequency and spatial Gaussian filters produce similar results."
+            },
+            {
+                id: 11,
+                number: "Q11",
+                title: "Image Sharpening Using Frequency Domain",
+                category: "filtering",
+                aim: "Perform image sharpening using frequency domain techniques.",
+                tasks: [
+                    "Apply High Pass Filter",
+                    "Compare with Laplacian"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+def hpf(shape, cutoff):
+    lpf = np.zeros(shape)
+    for i in range(shape[0]):
+        for j in range(shape[1]):
+            dist = np.sqrt((i - shape[0]//2)**2 + (j - shape[1]//2)**2)
+            lpf[i, j] = np.exp(-(dist**2) / (2 * cutoff**2))
+    return 1 - lpf
+
+f = np.fft.fft2(img)
+f_shift = np.fft.fftshift(f)
+
+hpf_mask = hpf(img.shape, 30)
+f_filtered = f_shift * hpf_mask
+high_pass = np.uint8(np.abs(np.fft.ifft2(np.fft.ifftshift(f_filtered))))
+
+laplacian = cv2.Laplacian(img, cv2.CV_64F)
+laplacian = np.uint8(np.absolute(laplacian))
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 3, 2)
+plt.imshow(high_pass, cmap='gray')
+plt.title('High Pass Filter')
+plt.subplot(1, 3, 3)
+plt.imshow(laplacian, cmap='gray')
+plt.title('Laplacian')
+plt.tight_layout()
+plt.show()`,
+                concepts: "High Pass Filter = 1 - Low Pass Filter. It removes low frequencies (smooth areas) and keeps high frequencies (edges). Results in sharpened image with enhanced edges."
+            },
+            {
+                id: 12,
+                number: "Q12",
+                title: "Morphological Operations on Binary Images",
+                category: "morphology",
+                aim: "Study morphological operations on binary images.",
+                tasks: [
+                    "Apply erosion",
+                    "Apply dilation",
+                    "Compare results"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+_, binary = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+
+kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
+
+eroded = cv2.erode(binary, kernel, iterations=1)
+
+dilated = cv2.dilate(binary, kernel, iterations=1)
+
+plt.figure(figsize=(15, 4))
+plt.subplot(1, 4, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 4, 2)
+plt.imshow(binary, cmap='gray')
+plt.title('Binary')
+plt.subplot(1, 4, 3)
+plt.imshow(eroded, cmap='gray')
+plt.title('Eroded (Shrunk)')
+plt.subplot(1, 4, 4)
+plt.imshow(dilated, cmap='gray')
+plt.title('Dilated (Expanded)')`,
+                concepts: "Erosion: Set pixel to 1 only if all neighbors are 1 (shrinks objects). Dilation: Set pixel to 1 if any neighbor is 1 (expands objects). Both use structuring elements to define neighborhoods."
+            },
+            {
+                id: 13,
+                number: "Q13",
+                title: "Opening and Closing Operations",
+                category: "morphology",
+                aim: "Analyze opening and closing operations.",
+                tasks: [
+                    "Perform opening",
+                    "Perform closing",
+                    "Compare noise removal"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+_, binary = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+
+kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
+
+opened = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
+
+closed = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel)
+
+plt.figure(figsize=(15, 4))
+plt.subplot(1, 4, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 4, 2)
+plt.imshow(binary, cmap='gray')
+plt.title('Binary')
+plt.subplot(1, 4, 3)
+plt.imshow(opened, cmap='gray')
+plt.title('Opened (Clean)')
+plt.subplot(1, 4, 4)
+plt.imshow(closed, cmap='gray')
+plt.title('Closed (Fill holes)')`,
+                concepts: "Opening (erosion → dilation): Removes small objects, cleans noise, preserves object boundaries. Closing (dilation → erosion): Fills holes, connects nearby objects, maintains size."
+            },
+            {
+                id: 14,
+                number: "Q14",
+                title: "Morphology for Image Preprocessing",
+                category: "morphology",
+                aim: "Apply morphology for image preprocessing.",
+                tasks: [
+                    "Convert to binary",
+                    "Apply opening",
+                    "Prepare for segmentation"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+_, binary = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+
+kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
+
+
+opening = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 3, 2)
+plt.imshow(binary, cmap='gray')
+plt.title('Binary')
+plt.subplot(1, 3, 3)
+plt.imshow(opening, cmap='gray')
+plt.title('Opening')`,
+                concepts: "Preprocessing with morphology removes noise and artifacts, making the image cleaner for further processing. Opening is ideal as it removes small noise while preserving main objects."
+            },
+            {
+                id: 15,
+                number: "Q15",
+                title: "Segmentation Using Thresholding",
+                category: "segmentation",
+                aim: "Perform segmentation using thresholding and analyze results.",
+                tasks: [
+                    "Apply thresholding",
+                    "Display segmented image",
+                    "Analyze output"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+_, manual_thresh = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+
+_, otsu_thresh = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 3, 2)
+plt.imshow(manual_thresh, cmap='gray')
+plt.title('Manual Threshold (127)')
+plt.subplot(1, 3, 3)
+plt.imshow(otsu_thresh, cmap='gray')
+plt.title("Otsu's Threshold (Automatic)")`,
+                concepts: "Thresholding converts grayscale to binary (black/white). Manual uses fixed value (arbitrary). Otsu's automatically finds optimal value by minimizing within-class variance."
+            },
+            {
+                id: 16,
+                number: "Q16",
+                title: "Object Detection and Counting",
+                category: "segmentation",
+                aim: "Detect and count objects using segmentation.",
+                tasks: [
+                    "Perform thresholding",
+                    "Apply connected components",
+                    "Count objects"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+_, binary = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+
+num_labels, labels = cv2.connectedComponents(binary)
+
+num_objects = num_labels - 1
+print("Number of objects detected:", num_objects)
+
+colored_labels = cv2.applyColorMap(np.uint8(labels * (255 / num_labels)), cv2.COLORMAP_JET)
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 3, 2)
+plt.imshow(binary, cmap='gray')
+plt.title('Binary')
+plt.subplot(1, 3, 3)
+plt.imshow(cv2.cvtColor(colored_labels, cv2.COLOR_BGR2RGB))
+plt.title('Labeled Objects')`,
+                concepts: "Connected components finds and labels all separate objects. Each object gets a unique label (color). Useful for counting and analyzing individual objects separately."
+            },
+            {
+                id: 17,
+                number: "Q17",
+                title: "Object Detection Using Bounding Boxes",
+                category: "segmentation",
+                aim: "Analyze object detection using bounding boxes.",
+                tasks: [
+                    "Detect components",
+                    "Draw bounding boxes",
+                    "Display output"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+_, binary = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+
+contours, _ = cv2.findContours(binary, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+
+result = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+
+for cnt in contours:
+    x, y, w, h = cv2.boundingRect(cnt)
+    cv2.rectangle(result, (x, y), (x+w, y+h), (0, 255, 0), 2)
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 2, 1)
+plt.imshow(cv2.cvtColor(img, cv2.COLOR_GRAY2RGB))
+plt.title('Original')
+plt.subplot(1, 2, 2)
+plt.imshow(cv2.cvtColor(result, cv2.COLOR_BGR2RGB))
+plt.title('Bounding Boxes')`,
+                concepts: "Contours are the boundaries of objects. Bounding boxes are rectangles that enclose each contour. Useful for object localization and region-of-interest (ROI) extraction."
+            },
+            {
+                id: 18,
+                number: "Q18",
+                title: "Effect of Noise on Segmentation",
+                category: "segmentation",
+                aim: "Study effect of noise on segmentation.",
+                tasks: [
+                    "Add noise",
+                    "Perform segmentation",
+                    "Apply filtering and re-segment"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+noise = np.random.normal(0, 25, img.shape).astype(np.uint8)
+noisy = cv2.add(img, noise)
+
+_, seg_noisy = cv2.threshold(noisy, 127, 255, cv2.THRESH_BINARY)
+
+filtered = cv2.GaussianBlur(noisy, (5, 5), 1.0)
+_, seg_filtered = cv2.threshold(filtered, 127, 255, cv2.THRESH_BINARY)
+
+plt.figure(figsize=(15, 4))
+plt.subplot(1, 4, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 4, 2)
+plt.imshow(noisy, cmap='gray')
+plt.title('Noisy Image')
+plt.subplot(1, 4, 3)
+plt.imshow(seg_noisy, cmap='gray')
+plt.title('Seg (No Filter)')
+plt.subplot(1, 4, 4)
+plt.imshow(seg_filtered, cmap='gray')
+plt.title('Seg (Filtered)')
+plt.tight_layout()
+plt.show()`,
+                concepts: "Noise directly affects segmentation quality. Preprocessing with filters improves results. Demonstrate importance of noise removal before segmentation operations."
+            },
+            {
+                id: 19,
+                number: "Q19",
+                title: "Morphology and Segmentation Integration",
+                category: "segmentation",
+                aim: "Integrate morphology and segmentation.",
+                tasks: [
+                    "Apply morphology",
+                    "Perform segmentation",
+                    "Compare accuracy"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+_, binary = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
+morphed = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel)
+
+num_labels_binary, labels_binary = cv2.connectedComponents(binary)
+num_labels_morphed, labels_morphed = cv2.connectedComponents(morphed)
+
+num_objects_binary = num_labels_binary - 1
+num_objects_morphed = num_labels_morphed - 1
+
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 3, 2)
+plt.imshow(binary, cmap='gray')
+plt.title('Binary')
+plt.subplot(1, 3, 3)
+plt.imshow(morphed, cmap='gray')
+plt.title('After Morphology')`,
+                concepts: "Combining morphology with segmentation improves accuracy. Morphology cleans up the binary image, reducing false detections and improving object counting."
+            },
+            {
+                id: 20,
+                number: "Q20",
+                title: "Texture Feature Extraction (GLCM)",
+                category: "features",
+                aim: "Extract texture features using GLCM.",
+                tasks: [
+                    "Compute GLCM",
+                    "Extract features (contrast, energy, etc.)"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage.feature import graycomatrix, graycoprops 
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+glcm = graycomatrix(img, distances=[1], angles=[0], levels=256, symmetric=True, normed=True)
+
+contrast = graycoprops(glcm, 'contrast')[0, 0]
+energy = graycoprops(glcm, 'energy')[0, 0]
+homogeneity = graycoprops(glcm, 'homogeneity')[0, 0]
+correlation = graycoprops(glcm, 'correlation')[0, 0]
+
+print("Contrast:", contrast)
+print("Energy:", energy)
+print("Homogeneity:", homogeneity)
+print("Correlation:", correlation)
+
+plt.figure(figsize=(10, 4))
+plt.subplot(1, 2, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original Image')
+plt.subplot(1, 2, 2)
+plt.imshow(glcm[:, :, 0, 0], cmap='hot')
+plt.title('GLCM Matrix')`,
+                concepts: "GLCM analyzes texture by measuring relationships between pixel pairs. Contrast: local intensity variation. Energy: uniformity. Homogeneity: proximity to diagonal."
+            },
+            {
+                id: 21,
+                number: "Q21",
+                title: "Local Texture Analysis (LBP)",
+                category: "features",
+                aim: "Analyze local texture using LBP.",
+                tasks: [
+                    "Apply LBP",
+                    "Display texture image",
+                    "Analyze patterns"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage.feature import local_binary_pattern
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+lbp = local_binary_pattern(img, 8, 1)
+
+hist, _ = np.histogram(lbp.ravel(), bins=256, range=(0, 256))
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original Image')
+plt.subplot(1, 3, 2)
+plt.imshow(lbp, cmap='gray')
+plt.title('LBP Texture Map')
+plt.subplot(1, 3, 3)
+plt.plot(hist)
+plt.title('LBP Histogram')
+plt.xlabel('Texture Pattern')
+plt.ylabel('Frequency')`,
+                concepts: "LBP compares each pixel with its neighbors, creating local binary codes. Fast and effective for local texture description. Each pattern represents a local texture primitive."
+            },
+            {
+                id: 22,
+                number: "Q22",
+                title: "GLCM vs LBP Feature Comparison",
+                category: "features",
+                aim: "Compare GLCM and LBP features.",
+                tasks: [
+                    "Extract both features",
+                    "Compare results"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage.feature import graycomatrix, graycoprops, local_binary_pattern
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+glcm = graycomatrix(img, distances=[1], angles=[0], levels=256, symmetric=True, normed=True)
+contrast_glcm = graycoprops(glcm, 'contrast')[0, 0]
+energy_glcm = graycoprops(glcm, 'energy')[0, 0]
+
+lbp = local_binary_pattern(img, 8, 1)
+lbp_hist, _ = np.histogram(lbp.ravel(), bins=256, range=(0, 256))
+unique_patterns = np.sum(lbp_hist > 0)
+
+print("GLCM Features")
+print("Contrast:",contrast_glcm)
+print("Energy:",energy_glcm)
+
+print("LBP Features")
+print("Unique patterns:",unique_patterns)
+print("Histogram size:",len(lbp_hist))
+
+plt.figure(figsize=(15, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original Image')
+plt.subplot(1, 3, 2)
+plt.imshow(lbp, cmap='gray')
+plt.title('LBP Texture')
+plt.subplot(1, 3, 3)
+plt.plot(lbp_hist)
+plt.title('LBP Histogram')
+
+`,
+                concepts: "GLCM is global (considers relationships across image). LBP is local (analyzes neighborhoods). Different strengths: GLCM for overall texture, LBP for local patterns."
+            },
+            {
+                id: 23,
+                number: "Q23",
+                title: "Dimensionality Reduction with PCA",
+                category: "features",
+                aim: "Perform feature reduction using PCA.",
+                tasks: [
+                    "Extract features",
+                    "Apply PCA",
+                    "Reduce dimensions"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.decomposition import PCA
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+data = img.reshape(-1, 1)
+
+print("Original shape:",data.shape)
+
+pca = PCA(n_components=1)
+reduced = pca.fit_transform(data)
+
+print("Reduced shape:",reduced.shape)
+print("Explained variance:",pca.explained_variance_ratio_)
+
+reconstructed = pca.inverse_transform(reduced).reshape(img.shape)
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original Image')
+plt.subplot(1, 3, 2)
+plt.imshow(reduced.reshape(img.shape), cmap='gray')
+plt.title('PCA Reduced (1 component)')
+plt.subplot(1, 3, 3)
+plt.imshow(reconstructed, cmap='gray')
+plt.title('Reconstructed')`,
+                concepts: "PCA finds principal components (directions of maximum variance). Reduces data while preserving important information. Useful for removing redundancy and noise."
+            },
+            {
+                id: 24,
+                number: "Q24",
+                title: "Preprocessing Effect on Features",
+                category: "features",
+                aim: "Study effect of preprocessing on feature extraction.",
+                tasks: [
+                    "Apply filtering",
+                    "Extract GLCM features",
+                    "Compare results"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage.feature import graycomatrix, graycoprops
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+glcm1 = graycomatrix(img, distances=[1], angles=[0], levels=256, symmetric=True, normed=True)
+contrast1 = graycoprops(glcm1, 'contrast')[0, 0]
+energy1 = graycoprops(glcm1, 'energy')[0, 0]
+
+filtered = cv2.GaussianBlur(img, (5, 5), 1.0)
+
+glcm2 = graycomatrix(filtered, distances=[1], angles=[0], levels=256, symmetric=True, normed=True)
+contrast2 = graycoprops(glcm2, 'contrast')[0, 0]
+energy2 = graycoprops(glcm2, 'energy')[0, 0]
+
+print("WITHOUT Filtering:")
+print("Contrast:",contrast1, "Energy:", energy1)
+print("WITH Gaussian Filter:")
+print("Contrast:", contrast2, "Energy:", energy2)
+print("Difference:")
+print("Contrast:",abs(contrast1-contrast2), "Energy:", abs(energy1-energy2))
+
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 2, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 2, 2)
+plt.imshow(filtered, cmap='gray')
+plt.title('Filtered')`,
+                concepts: "Preprocessing (filtering, enhancement) changes feature values. Proper preprocessing improves feature quality by reducing noise and enhancing relevant patterns."
+            },
+            {
+                id: 25,
+                number: "Q25",
+                title: "Complete Image Processing Pipeline",
+                category: "features",
+                aim: "Design a complete image processing pipeline.",
+                tasks: [
+                    "Preprocessing",
+                    "Segmentation",
+                    "Feature extraction"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage.feature import graycomatrix, graycoprops
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+preprocessed = cv2.GaussianBlur(img, (5, 5), 1.0)
+
+_, segmented = cv2.threshold(preprocessed, 127, 255, cv2.THRESH_BINARY)
+
+glcm = graycomatrix(segmented, distances=[1], angles=[0], levels=256, symmetric=True, normed=True)
+contrast = graycoprops(glcm, 'contrast')[0, 0]
+energy = graycoprops(glcm, 'energy')[0, 0]
+homogeneity = graycoprops(glcm, 'homogeneity')[0, 0]
+
+print("Complete Pipeline")
+print("Extracted Features:")
+print("Contrast:",contrast)
+print("Energy:",energy)
+print("Homogeneity:",homogeneity)
+
+plt.figure(figsize=(15, 4))
+plt.subplot(1, 4, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 4, 2)
+plt.imshow(preprocessed, cmap='gray')
+plt.title('Preprocessed')
+plt.subplot(1, 4, 3)
+plt.imshow(segmented, cmap='gray')
+plt.title('Segmented')`,
+                concepts: "Complete pipeline: Input → Preprocess → Segment → Extract Features. Modular approach allows easy modification and optimization at each stage."
+            },
+            {
+                id: 26,
+                number: "Q26",
+                title: "Resolution Impact on Features",
+                category: "features",
+                aim: "Analyze resolution impact on feature extraction.",
+                tasks: [
+                    "Downsample image",
+                    "Extract features",
+                    "Compare"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage.feature import graycomatrix, graycoprops
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+downsampled = img[::2, ::2]
+
+glcm1 = graycomatrix(img, distances=[1], angles=[0], levels=256, symmetric=True, normed=True)
+contrast1 = graycoprops(glcm1, 'contrast')[0, 0]
+energy1 = graycoprops(glcm1, 'energy')[0, 0]
+homogeneity1 = graycoprops(glcm1, 'homogeneity')[0, 0]
+correlation1 = graycoprops(glcm1, 'correlation')[0, 0]
+
+glcm2 = graycomatrix(downsampled, distances=[1], angles=[0], levels=256, symmetric=True, normed=True)
+contrast2 = graycoprops(glcm2, 'contrast')[0, 0]
+energy2 = graycoprops(glcm2, 'energy')[0, 0]
+homogeneity2 = graycoprops(glcm2, 'homogeneity')[0, 0]
+correlation2 = graycoprops(glcm2, 'correlation')[0, 0]
+
+print("Original Contrast:", contrast1)
+print("Original Energy:", energy1)
+print("Original Homogeneity:", homogeneity1)
+print("Original Correlation:", correlation1)
+
+print("Downsampled Contrast:", contrast2)
+print("Downsampled Energy:", energy2)
+print("Downsampled Homogeneity:", homogeneity2)
+print("Downsampled Correlation:", correlation2)
+
+plt.subplot(1,2,1)
+plt.imshow(img, cmap='gray')
+plt.title("Full")
+
+plt.subplot(1,2,2)
+plt.imshow(downsampled, cmap='gray')
+plt.title("Down")
+
+plt.show()`,
+                concepts: "Lower resolution loses detail but is faster to process. Features change with resolution. Higher resolution captures more texture details but requires more computation."
+            },
+            {
+                id: 27,
+                number: "Q27",
+                title: "Method Comparison",
+                category: "features",
+                aim: "Compare spatial, frequency, and morphological processing.",
+                tasks: [
+                    "Apply each method",
+                    "Analyze differences"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+spatial = cv2.GaussianBlur(img, (5, 5), 1.0)
+
+f = np.fft.fft2(img)
+f_shift = np.fft.fftshift(f)
+rows, cols = img.shape
+mask = np.zeros((rows, cols), np.uint8)
+cv2.circle(mask, (cols // 2, rows // 2), 30, 1, -1)
+frequency = np.uint8(np.abs(np.fft.ifft2(np.fft.ifftshift(f_shift * mask))))
+
+_, binary = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
+morpho = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel)
+
+plt.figure(figsize=(15, 4))
+plt.subplot(1, 4, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 4, 2)
+plt.imshow(spatial, cmap='gray')
+plt.title('Spatial (Gaussian)')
+plt.subplot(1, 4, 3)
+plt.imshow(frequency, cmap='gray')
+plt.title('Frequency (FFT LPF)')
+plt.subplot(1, 4, 4)
+plt.imshow(morpho, cmap='gray')
+plt.title('Morphological')
+plt.tight_layout()
+plt.show()
+
+print("Method Comparison:")
+print("Spatial: Direct pixel operations, intuitive, fast")
+print("Frequency: Analyzes components, global, flexible")
+print("Morphological: Structure-aware, binary focused, powerful")`,
+                concepts: "Each method offers different perspectives: Spatial is direct, Frequency analyzes components, Morphological understands structure. Choose based on the problem."
+            },
+            {
+                id: 28,
+                number: "Q28",
+                title: "End-to-End Image Analysis",
+                category: "features",
+                aim: "Perform end-to-end image analysis.",
+                tasks: [
+                    "Noise removal",
+                    "Segmentation",
+                    "Feature extraction",
+                    "Dimensionality reduction"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage.feature import graycomatrix, graycoprops
+from sklearn.decomposition import PCA
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+denoised = cv2.GaussianBlur(img, (5, 5), 1.0)
+
+_, segmented = cv2.threshold(denoised, 127, 255, cv2.THRESH_BINARY)
+
+glcm = graycomatrix(segmented, distances=[1], angles=[0], levels=256, symmetric=True, normed=True)
+contrast = graycoprops(glcm, 'contrast')[0, 0]
+energy = graycoprops(glcm, 'energy')[0, 0]
+
+data = segmented.reshape(-1, 1)
+pca = PCA(n_components=1)
+reduced = pca.fit_transform(data)
+
+plt.figure(figsize=(18, 4))
+plt.subplot(1, 4, 1)
+plt.imshow(img, cmap='gray')
+plt.title('1. Original')
+plt.subplot(1, 4, 2)
+plt.imshow(denoised, cmap='gray')
+plt.title('2. Denoised')
+plt.subplot(1, 4, 3)
+plt.imshow(segmented, cmap='gray')
+plt.title('3. Segmented')
+plt.subplot(1, 4, 4)
+plt.imshow(reduced.reshape(segmented.shape), cmap='gray')
+plt.title('4. Reduced')`,
+                concepts: "Complete workflow from raw image to extracted features. Each step builds on previous results. Modular approach ensures quality at every stage."
+            },
+            {
+                id: 29,
+                number: "Q29",
+                title: "Watershed Segmentation",
+                category: "segmentation",
+                aim: "Apply and analyze Watershed Thresholding for image segmentation.",
+                tasks: [
+                    "Convert image to grayscale",
+                    "Apply gradient-based edge detection",
+                    "Use Watershed algorithm",
+                    "Visualize and label regions"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+img_color = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+
+kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
+gradient = cv2.morphologyEx(img, cv2.MORPH_GRADIENT, kernel)
+
+_, binary = cv2.threshold(gradient, 127, 255, cv2.THRESH_BINARY)
+
+_, markers = cv2.connectedComponents(binary)
+
+markers = cv2.watershed(img_color, markers)
+
+result = img_color.copy()
+result[markers == -1] = [0, 0, 255]
+
+print("Number of regions:", markers.max())
+
+plt.figure(figsize=(15, 4))
+plt.subplot(1, 4, 1)
+plt.imshow(img, cmap='gray')
+plt.title('Original')
+plt.subplot(1, 4, 2)
+plt.imshow(gradient, cmap='gray')
+plt.title('Gradient')
+plt.subplot(1, 4, 3)
+plt.imshow(binary, cmap='gray')
+plt.title('Binary Markers')
+plt.subplot(1, 4, 4)
+plt.imshow(cv2.cvtColor(result, cv2.COLOR_BGR2RGB))
+plt.title('Watershed Result')`,
+                concepts: "Watershed treats image as 3D landscape. Water fills from markers, boundaries form where water meets. Excellent for separating touching objects."
+            },
+            {
+                id: 30,
+                number: "Q30",
+                title: "Otsu's Thresholding",
+                category: "segmentation",
+                aim: "Perform Otsu's Thresholding for image segmentation and compare results.",
+                tasks: [
+                    "Convert image to grayscale",
+                    "Apply Otsu's method",
+                    "Segment using computed threshold",
+                    "Compare with manual thresholding"
+                ],
+                code: `import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('/content/eugenia-pan-kiv-SDbDUcQX1tg-unsplash.jpg', 0)
+
+_, manual = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+
+_, otsu = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+
+num_manual = cv2.connectedComponents(manual)[0] - 1
+num_otsu = cv2.connectedComponents(otsu)[0] - 1
+
+print("Manual Threshold (127):")
+print("  Objects detected:",num_manual)
+print("Otsu's Threshold (Automatic):")
+print("Objects detected:",num_otsu)
+print("Otsu automatically finds optimal threshold by minimizing within-class variance")
+
+plt.figure(figsize=(15, 5))
+
+plt.subplot(2, 4, 1)
+plt.hist(img.ravel(), 256, [0, 256])
+plt.title('Histogram')
+plt.xlabel('Pixel Intensity')
+plt.ylabel('Frequency')
+
+plt.subplot(2, 4, 2)
+plt.imshow(img, cmap='gray')
+plt.title('Original Image')
+
+plt.subplot(2, 4, 3)
+plt.imshow(manual, cmap='gray')
+plt.title('Manual Threshold (127)')
+
+plt.subplot(2, 4, 4)
+plt.imshow(otsu, cmap='gray')
+plt.title("Otsu's Threshold (Automatic)")`,
+                concepts: "Otsu's method automatically calculates optimal threshold by minimizing within-class variance. Superior to manual thresholding as it adapts to image content."
+            }
+        ];
+
+        // Filter and search
+        let currentFilter = 'all';
+        let searchTerm = '';
+
+        function renderQuestions() {
+            const grid = document.getElementById('questionsGrid');
+            const noResults = document.getElementById('noResults');
+            grid.innerHTML = '';
+
+            let filtered = questionsData.filter(q => {
+                const matchFilter = currentFilter === 'all' || q.category === currentFilter;
+                const matchSearch = q.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                  q.number.toLowerCase().includes(searchTerm.toLowerCase());
+                return matchFilter && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+
+            filtered.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.style.animationDelay = `${index * 0.05}s`;
+                card.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-number">${q.number}</div>
+                        <span class="question-category">${q.category}</span>
+                    </div>
+                    <div class="question-content">
+                        <h3 class="question-title">${q.title}</h3>
+                        <p class="question-aim">${q.aim}</p>
+                        <ul class="question-tasks">
+                            ${q.tasks.map(task => `<li>${task}</li>`).join('')}
+                        </ul>
+                        <div class="question-actions">
+                            <button class="btn-view" onclick="openModal(${q.id})">View Full</button>
+                            <button class="btn-copy" onclick="copyQuestionCode(${q.id})">Copy Code</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.filter;
+                renderQuestions();
+            });
+        });
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            renderQuestions();
+        });
+
+        // Modal
+        function openModal(id) {
+            const q = questionsData.find(x => x.id === id);
+            document.getElementById('modalTitle').textContent = `${q.number}: ${q.title}`;
+            document.getElementById('modalAim').textContent = q.aim;
+            document.getElementById('modalTasks').innerHTML = q.tasks.map(task => `<li>${task}</li>`).join('');
+            document.getElementById('modalCode').textContent = q.code;
+            document.getElementById('modalConcepts').textContent = q.concepts;
+            document.getElementById('questionModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('questionModal').classList.remove('show');
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('questionModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Robust clipboard helper with fallback
+        function copyTextToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text);
+            }
+            return new Promise((resolve, reject) => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    if (ok) resolve(); else reject();
+                } catch (err) {
+                    document.body.removeChild(ta);
+                    reject(err);
+                }
+            });
+        }
+
+        // Copy code from modal button
+        function copyCode(event) {
+            const btn = event.currentTarget || event.target;
+            const container = btn.closest('.code-block');
+            const codePre = container ? container.querySelector('pre') : document.getElementById('modalCode');
+            const code = codePre ? codePre.textContent : '';
+            if (!code) { showToast('No code to copy', 'error'); return; }
+            copyTextToClipboard(code).then(() => {
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('copied');
+                showToast('Code copied to clipboard');
+                setTimeout(() => {
+                    btn.textContent = 'Copy Code';
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(() => showToast('Unable to copy to clipboard', 'error'));
+        }
+
+        function copyQuestionCode(id) {
+            const q = questionsData.find(x => x.id === id);
+            if (!q || !q.code) { showToast('No code found for that question', 'error'); return; }
+            copyTextToClipboard(q.code).then(() => {
+                showToast(`Code for ${q.number} copied!`);
+            }).catch(() => showToast('Unable to copy to clipboard', 'error'));
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = 'toast' + (type === 'error' ? ' error' : '');
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Initial render
+        renderQuestions();
+    </script>
+</body>
+</html>
